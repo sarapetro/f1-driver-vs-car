@@ -1,188 +1,282 @@
-# F1 Driver vs Car — The Science of Speed
+<div align="center">
 
-**What makes the difference in Formula 1: the driver, the car, or the conditions?**
+<img src="docs/media/portfolio-banner.svg" alt="Driver vs Car — The Science of Speed" width="100%">
 
-This project explores race pace and driver career progression using Formula 1 lap timings, race results and circuit characteristics. Python notebooks contain the analysis; an F1-inspired website presents the questions, graphs, findings and statistical uncertainty.
+**Speed is measurable. Performance is complex.**
 
-**Created by Nigel Xherimeja, Sejbi Koromani and Sara Petro.**
+![Python](https://img.shields.io/badge/Python-5B2A86?style=for-the-badge&logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-BB2879?style=for-the-badge&logo=pandas&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-5B2A86?style=for-the-badge&logo=numpy&logoColor=white)
+![SciPy](https://img.shields.io/badge/SciPy-BB2879?style=for-the-badge&logo=scipy&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-5B2A86?style=for-the-badge&logo=jupyter&logoColor=white)
 
-The analysis describes associations. It does not isolate driver skill from machinery or assign a percentage of performance to the driver versus the car.
+[![Explore notebooks](https://img.shields.io/badge/EXPLORE_NOTEBOOKS-EC4899?style=for-the-badge)](#06--explore-the-research)
+[![Original project](https://img.shields.io/badge/ORIGINAL_PROJECT-5B2A86?style=for-the-badge&logo=github&logoColor=white)](https://github.com/NigelXheri/f1-driver-vs-car)
 
-## Quickstart: view the results
+[Overview](#01--beyond-the-stopwatch) · [Dataset](#02--the-dataset) · [Race pace](#04--what-determines-race-pace) · [Career analysis](#05--the-science-of-a-drivers-career) · [Notebooks](#06--explore-the-research) · [Authors](#11--project-authors)
 
-Download or clone this repository and open a terminal in its root folder (`f1-driver-vs-car`). To launch the website, run:
+</div>
+
+---
+
+## 01 / Beyond the Stopwatch
+
+Formula 1 performance reflects the interaction of driver ability, machinery, circuit characteristics and race conditions.
+
+This collaborative data science project investigates those relationships using historical lap timings and driver career records. It combines exploratory data analysis, feature engineering, statistical inference and visualization to understand measurable performance patterns.
+
+The research follows two complementary directions: **race performance** and **driver career progression**. Rather than assigning a percentage of performance to the driver or the car, it examines associations and the limits of the available evidence.
+
+## 02 / The Dataset
+
+<div align="center">
+
+| Lap timings | Observed seasons | Observed races |
+| :---: | :---: | :---: |
+| **639,293** | **31** | **588** |
+| **149 drivers** | **42 circuit IDs** | **577,990 selected pace laps** |
+
+*Snapshot: March 10, 1996 – November 8, 2026. The final season is partial.*
+
+</div>
+
+| Input | Purpose |
+| --- | --- |
+| Lap timings | Individual driver-lap observations |
+| Race results | Constructor affiliation, points and finishing positions |
+| Race calendars | Dates and circuit identifiers |
+| Circuit metadata | Length, turn count and circuit type |
+| Pit stops | Identification of matched pit-stop laps |
+
+These counts describe observed coverage, not a guarantee of complete historical records.
+
+## 03 / From Raw Data to Research
+
+```mermaid
+flowchart TD
+ A[Data collection] --> B[Data quality assessment]
+ B --> C[Data preparation and feature engineering]
+ C --> D[Race performance analysis]
+ C --> E[Driver career analysis]
+ D --> F[Visualization and interpretation]
+ E --> G[Statistical inference]
+ G --> F
+ classDef plum fill:#2A1235,stroke:#8B5CF6,color:#FBCFE8
+ classDef pink fill:#5B2A86,stroke:#EC4899,color:#FBCFE8
+ class A,B,C plum
+ class D,E,F,G pink
+```
+
+### Data quality assessment
+
+| Check | Recorded result |
+| --- | ---: |
+| Exact duplicate records | 0 |
+| Repeated lap keys | 0 |
+| Unusable timing durations | 0 |
+| Races with conflicting metadata | 0 |
+| Missing race start times | 150,951 |
+| Missing lap positions | 16 |
+
+Timing strings were converted into numeric seconds without discarding the original values. Missing values were retained rather than artificially filled.
+
+### Race pace filtering
+
+The exploratory pace sample excludes first laps, matched pit-stop laps, candidate mass-delay race-laps and observations outside ±20% of the race median.
+
+**577,990 of 639,293 observations retained (90.41%).**
+
+Candidate mass delays are flagged when at least five drivers and at least half of those observed on the race lap record timings more than 100% above the race median. These selection rules are heuristics, not confirmed labels for interruptions.
+
+## 04 / What Determines Race Pace?
+
+### A — Circuit characteristics
+
+The analysis aggregates race medians at circuit level and normalizes timings by circuit length where appropriate.
+
+| Comparison | Pearson correlation |
+| --- | ---: |
+| Circuit length vs absolute lap time | **0.756** |
+| Turn count vs seconds per kilometre | **0.087** |
+
+| Circuit type | Median seconds/km |
+| --- | ---: |
+| Permanent | 17.945 |
+| Street | 18.149 |
+
+Street circuits recorded approximately 1.14% higher median seconds per kilometre. Statistical significance was not established for this contrast.
+
+<div align="center">
+<img src="src/result_showcase_website/assets/03_lap_time_analysis-cell-10-0.png" alt="Original notebook scatterplot: circuit length against median lap time" width="80%">
+<p><em>Original saved circuit-analysis figure.</em></p>
+</div>
+
+### B — Driver performance
+
+Teammates are matched by constructor, race and lap number. The overall median absolute difference across **242,133 matched lap pairs** is **0.611 seconds**, before the additional five-second gap restriction used in season comparisons.
+
+| Selected 2024 comparison | Median advantage of first driver |
+| --- | ---: |
+| Verstappen vs Pérez | 0.564 s |
+| Norris vs Piastri | 0.212 s |
+| Russell vs Hamilton | 0.013 s |
+
+The season charts retain pairs with an absolute gap of at most five seconds and drivers with at least 100 paired laps. Matching teammates reduces some differences in machinery but does not isolate driver skill from tyres, setup, traffic or strategy.
+
+### C — Constructor performance
+
+Each lap is compared against the median across drivers in the same race and lap number. Results are aggregated by driver-race and then constructor-race.
+
+| Constructor | 2024 median relative pace | Eligible races |
+| --- | ---: | ---: |
+| McLaren | **−0.930%** | 24 |
+| Ferrari | −0.759% | 24 |
+| Red Bull | −0.682% | 21 |
+| Mercedes | −0.522% | 23 |
+| Aston Martin | +0.203% | 20 |
+| Haas | +0.273% | 23 |
+| Alpine | +0.372% | 20 |
+| Williams | +0.406% | 19 |
+| RB | +0.420% | 21 |
+| Sauber | +0.779% | 22 |
+
+Negative values indicate faster relative pace. McLaren leads this descriptive metric, but teams have different eligible race samples. These results represent the combined driver–car–team package.
+
+### D — Race progression
+
+Lap times are normalized against each driver's median selected lap time in the same race. The analysis retains drivers who reached at least 90% of the recorded race distance in laps.
+
+| Race phase | Median relative lap time |
+| --- | ---: |
+| 0–10% | +1.432% |
+| 10–20% | +0.940% |
+| 20–30% | +0.539% |
+| 30–40% | +0.266% |
+| 40–50% | +0.049% |
+| 50–60% | −0.168% |
+| 60–70% | −0.456% |
+| 70–80% | −0.650% |
+| 80–90% | −0.827% |
+| 90–100% | −0.742% |
+
+Selected laps generally become faster as races progress. Fuel load, tyre changes, traffic and strategy are possible explanations, but their individual effects are not established.
+
+## 05 / The Science of a Driver's Career
+
+<div align="center">
+
+| Initially selected | Available drivers | Early/later comparison |
+| :---: | :---: | :---: |
+| **20** | **15** | **12** |
+
+</div>
+
+Seasonal features include average age, elapsed career year, points-based rank, wins, podiums, win rate and podium rate. All complete seasons tied at a driver's best recorded rank are retained. Partial 2026 is excluded from the career comparisons.
+
+### Age at peak performance
+
+| Best recorded rank | Drivers | Mean driver-level peak age |
+| --- | ---: | ---: |
+| First | 10 | 28.347 years |
+| Second or third | 5 | 27.278 years |
+
+<div align="center">
+<img src="src/result_showcase_website/assets/02_driver_career_eda-cell-43-0.png" alt="Original driver career ranking heatmap" width="90%">
+<p><em>Original saved driver-career figure.</em></p>
+</div>
+
+### Experiment A — Welch's independent two-sample t-test
+
+Does average peak age differ between the two groups?
+
+| Statistic | Recorded value |
+| --- | ---: |
+| Mean difference | 1.069 years |
+| t-statistic | 0.726 |
+| Two-sided p-value | 0.4832 |
+| 95% confidence interval | −2.179 to +4.317 years |
+| Significance threshold | 0.05 |
+
+**Decision:** Do not reject the null hypothesis. The sample provides insufficient evidence of a difference in average peak age.
+
+### Experiment B — Early career versus later career
+
+The first three observed participation seasons are compared with subsequent seasons for drivers with debut coverage. Spearman rank correlation and permutation testing with Holm correction assess the two prespecified relationships.
+
+| Comparison | Spearman ρ | Permutation p | Holm-adjusted p |
+| --- | ---: | ---: | ---: |
+| Early mean rank vs later mean rank | 0.5804 | 0.0527 | 0.1054 |
+| Early mean rank vs later best rank | 0.1418 | 0.6596 | 0.6596 |
+
+Neither adjusted p-value is below 0.05. A moderate association in the first comparison does not establish reliable predictive performance.
+
+## 06 / Explore the Research
+
+| Notebook | Research focus |
+| --- | --- |
+| [00 — Dataset construction](notebooks/00_build_dataset_csvs.ipynb) | Flattening raw lap records into CSV |
+| [01 — Lap times EDA](notebooks/01_lap_times_eda.ipynb) | Coverage, quality checks and timing distributions |
+| [02 — Lap performance](notebooks/02_lap_performance.ipynb) | Circuit characteristics, teammates, constructors and race phases |
+| [02 — Driver career EDA](notebooks/02_driver_career_eda.ipynb) | Feature engineering, peak performance and hypothesis testing |
+| [03 — Lap time analysis](notebooks/03_lap_time_analysis.ipynb) | Consolidated exploratory pace findings |
+
+Notebook 03 summarizes the lap-performance research; it is not an independent replication.
+
+## 07 / Technology Stack
+
+| Area | Technologies |
+| --- | --- |
+| Programming | Python |
+| Data manipulation | Pandas, NumPy |
+| Visualization | Matplotlib, Seaborn |
+| Statistical inference | SciPy |
+| Research environment | Jupyter Notebooks |
+| Version control | Git, GitHub |
+
+## 08 / Run the Research Showcase
+
+The project includes a static website for exploring the saved findings. From a terminal:
 
 ```bash
-python3 -m http.server 8000 --bind 127.0.0.1 --directory src/result_showcase_website
+git clone https://github.com/sarapetro/f1-driver-vs-car.git
+cd f1-driver-vs-car
+python -m http.server 8000 --bind 127.0.0.1 --directory src/result_showcase_website
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. Stop the server with **Ctrl+C**.
+Open **http://127.0.0.1:8000**. Use `python3` if required by your environment.
 
-On Windows, use `python` instead of `python3` if necessary. The server only requires Python 3: **no dependency installation, npm build, API key or data download is needed to view the results**. Alternatively, open `src/result_showcase_website/index.html` directly in a modern browser.
+To explore the Python analysis, open the linked notebooks in Jupyter with the required libraries and datasets available. The stored outputs can be inspected without rerunning the research.
 
-The website uses the **Science of Speed** redesign: an animated racing-line hero, timing-screen charts, career timelines and a light statistics section. The repository’s original results, evidence and figures remain available.
+## 09 / Research Limitations
 
-The website includes:
+- Historical circuit layouts may differ from the metadata snapshot.
+- Observational comparisons cannot causally separate driver skill, car design and race conditions.
+- Pit-stop records are available from 2011 onward; missing earlier records do not imply no stop occurred.
+- Career analysis uses a small selected cohort, with incomplete early-career coverage for some drivers.
+- The partial 2026 season is excluded from peak and early/later career comparisons.
+- Reconstructed points-based ranks may differ from official standings, including Sprint points and tie-break rules.
+- Notebook 01 exports `lap_times.csv`, whereas the later pace notebooks expect `lap_times_cleaned.csv`. Review the input/output paths before attempting an end-to-end rerun.
 
-- Interactive views of 2024 constructor pace and teammate gaps.
-- Circuit comparisons, race-progression charts and driver career findings.
-- Explanations of null hypotheses, Welch’s t-test, Spearman correlation, permutation tests and p-values.
-- Four readable notebook pages with saved tables/charts, collapsible code and original `.ipynb` downloads.
-- Original notebook figures and links to the evidence and repository audit.
+All numerical results above come from saved notebook outputs. The analyses have not been rerun for this portfolio README.
 
-For implementation details, see the [website README](src/result_showcase_website/README.md).
+## 10 / Conclusion
 
-## What questions are we answering?
+Formula 1 performance cannot be reduced to a single variable.
 
-| Research question | How we investigate it |
-|---|---|
-| How do circuit length, turns and circuit type relate to lap times? | Compare circuit-level median times and distance-normalized pace. |
-| Do teammates achieve different lap times? | Match drivers from the same constructor, race and lap number. |
-| How does observed pace differ between constructors? | Compare lap times with the grid median, then aggregate by driver-race and constructor-race. |
-| Do lap times change as a race progresses? | Compare race phases relative to each driver’s race median. |
-| At what age and career stage do selected drivers achieve their strongest recorded results? | Identify all observed seasons tied at each driver’s best points-based rank. |
-| Do drivers with a best recorded rank of 1 reach their peak at a different mean age from the other selected drivers? | Compare driver-level peak ages using Welch’s two-sample t-test and a confidence interval. |
-| Are early-career results associated with later success? | Compare the first three participation seasons with later seasons using Spearman correlation and permutation tests with Holm correction. |
+The research reveals measurable patterns across circuit characteristics, teammates, constructors and race phases. Career analysis also shows considerable variation in when drivers achieve their strongest recorded results.
 
-Pit stops help select the lap-pace sample. A dedicated estimate of their causal impact is not included.
+The findings provide descriptive insight, not a causal division of performance between driver and car.
 
-## Data: what we use and where it comes from
+---
 
-The reviewed lap snapshot covers **1996–2026**, with **2026 incomplete**. It contains **639,293 lap timings, 588 observed races, 42 circuit IDs and 149 drivers**. These are observed records, not a guarantee of complete historical coverage.
-
-| Source | Data used | Role in the project |
-|---|---|---|
-| [Jolpica F1 API](https://api.jolpi.ca/ergast/f1/) | Race calendars, driver lap timings, race results, driver birth dates, constructor affiliations and pit stops | Main race and driver data; cached JSON is flattened into CSV tables. |
-| [Wikipedia: List of Formula One circuits](https://en.wikipedia.org/wiki/List_of_Formula_One_circuits) | Circuit names, type, direction, length and turn count | Circuit characteristics joined to the lap dataset. |
-| [FastF1](https://docs.fastf1.dev/) | Circuit/event metadata and corner coordinates, angles and distances from qualifying sessions | Supplementary circuit-data collection and inspection. These corner features are not used to establish the published pace conclusions. |
-
-Lap records begin in 1996; pit-stop records are used from 2011 onward. Missing earlier pit records mean **unknown**, not “no pit stop.” Wikipedia dimensions come from a snapshot and may not describe every historical layout.
-
-The career notebook initially selects 20 drivers, of whom 15 appear in the available results. Its early/later comparison uses 12 drivers whose debut coverage is available. Partial 2026 is excluded from these career comparisons. This selected cohort is not representative of every F1 driver.
-
-### Data organization
-
-- `data/raw/laps/`: cached lap-timing JSON by season and round.
-- `data/raw/results/` and `data/raw/races/`: cached season results and calendars.
-- `data/raw/pitstops/`: cached pit-stop responses by season and round.
-- `data/raw/lap_times.csv`, `results.csv`, `races.csv`, `pitstops.csv`: flattened analysis inputs.
-- `data/raw/wikipedia_circuits_raw.csv`: scraped circuit table.
-- `data/raw/fastf1_circuits_raw.csv`, `fastf1_corners_raw.csv`: collected FastF1 metadata.
-- `data/processed/`: normalized circuit/corner tables and `laps/lap_times_cleaned.csv`, which includes numeric lap durations.
-
-## What have we found?
-
-| Finding from the reviewed snapshot | What it means |
-|---|---|
-| Circuit length and absolute lap time: **r = 0.756** | Longer circuits generally take longer to lap. |
-| Turn count and seconds per kilometre: **r = 0.087** | Turn count alone shows little linear association with normalized pace. |
-| Median absolute teammate gap: **0.611 seconds** | Measurable differences remain within constructors; this is not a pure skill estimate. |
-| McLaren’s 2024 median relative pace: **−0.930%** | McLaren leads this descriptive metric; teams have different eligible race samples. |
-| Opening race phase: **+1.432%**; final phase: **−0.742%** | Later selected laps are generally faster relative to the driver-race median. Fuel, tyres and strategy are not separated. |
-| Welch age comparison: **p = 0.4832** | No statistically significant difference at the 0.05 level; the 95% interval for the mean difference is **−2.179 to +4.317 years**. |
-| Early mean rank versus later mean rank: **ρ = 0.5804**, Holm-adjusted permutation **p = 0.1054** | A moderate sample association, but insufficient evidence after correction. |
-| Early mean rank versus later best rank: **ρ = 0.1418**, adjusted **p = 0.6596** | Weak sample association; reliable prediction is not established. |
-
-The teammate median uses pace-selected pairs before the additional 5-second gap cutoff used in the season charts. Constructor values describe the combined driver–car–team package. Career ranks are reconstructed from available race points and may differ from official championship standings because Sprint points and official tie-breaks are not included.
-
-A p-value is not the probability that the null hypothesis is true. Failure to reject a null hypothesis does not prove there is no effect. Read the [full findings and definitions](src/result_showcase_website/FINDINGS.md) for selection rules, sample sizes and interpretation.
-
-## Repository guide
-
-```text
-f1-driver-vs-car/
-├── data/
-│   ├── raw/                         # Cached source responses and CSV inputs
-│   └── processed/                   # Prepared lap and circuit tables
-├── notebooks/                       # Exploratory analysis and statistical findings
-├── scripts/
-│   ├── fetch/                       # Source-data downloaders
-│   ├── build/                       # JSON-to-CSV builders
-│   └── *.py                         # Circuit cleaning and inspection
-├── src/
-│   ├── f1_analysis/api.py           # Shared API/cache utilities
-│   └── result_showcase_website/     # Website, figures, evidence, audit and tests
-├── requirements.txt                 # Core Python dependencies
-└── README.md
-```
-
-### Notebooks: recommended reading order
-
-| Notebook | Purpose |
-|---|---|
-| [00_build_dataset_csvs](notebooks/00_build_dataset_csvs.ipynb) | Entry point for building the lap CSV; its current command needs a path correction before execution. |
-| [01_lap_times_eda](notebooks/01_lap_times_eda.ipynb) | Inspect coverage, missing values, duplicates, duration formats, unusual laps and sequence gaps; export numeric durations. |
-| [02_lap_performance](notebooks/02_lap_performance.ipynb) | Detailed lap-data integration, pace filtering, circuit comparisons, teammate gaps, constructor pace and race progression. |
-| [02_driver_career_eda](notebooks/02_driver_career_eda.ipynb) | A separate career-analysis branch: seasonal ranks, age/experience at peak, early/later outcomes and statistical tests. |
-| [03_lap_time_analysis](notebooks/03_lap_time_analysis.ipynb) | Streamlined presentation of the lap-performance findings and limitations. |
-
-The two notebooks numbered `02` address different topics. Notebook `03` summarizes the lap-analysis branch; it is not an independent replication dataset.
-
-### Scripts and shared code
-
-| File | Purpose |
-|---|---|
-| [fetch_races.py](scripts/fetch/fetch_races.py) | Fetch race calendars and available lap data. |
-| [fetch_results.py](scripts/fetch/fetch_results.py) | Fetch season race-result pages. |
-| [fetch_pitstops.py](scripts/fetch/fetch_pitstops.py) | Cache pit stops with shared rate limiting and resumable requests. |
-| [fetch_fastf1_circuits.py](scripts/fetch/fetch_fastf1_circuits.py) | Collect FastF1 circuit and corner metadata. |
-| [fetch_circuits_wiki.py](scripts/fetch/fetch_circuits_wiki.py) | Cache and scrape Wikipedia’s circuit table. |
-| [build_dataset_lap_times.py](scripts/build/build_dataset_lap_times.py) | Flatten cached lap responses and validate pagination counts. |
-| [build_dataset_races.py](scripts/build/build_dataset_races.py) | Flatten saved calendar snapshots. |
-| [build_dataset_results.py](scripts/build/build_dataset_results.py) | Flatten race results and check duplicate records. |
-| [build_dataset_pitstops.py](scripts/build/build_dataset_pitstops.py) | Build a pit-stop CSV with duplicate/conflict handling. |
-| [build_pitstops.py](scripts/build/build_pitstops.py) | Alternative pit-stop builder with pagination validation and a different output schema. |
-| [clean_dataset_cricuit.py](scripts/clean_dataset_cricuit.py) | Normalize and validate Wikipedia circuit data; filename retains its original spelling. |
-| [clean_fastf1_circuits.py](scripts/clean_fastf1_circuits.py) | Normalize and deduplicate FastF1 circuit/corner tables. |
-| [check_circuit_data.py](scripts/check_circuit_data.py) | Inspect circuit metadata availability through FastF1; this can access the network and write data. |
-| [api.py](src/f1_analysis/api.py) | Shared requests, retry handling, pagination, atomic JSON caching and partial-download resume support. |
-
-## Explore or reproduce the analysis
-
-Viewing the website does not require an analysis environment. To work with the notebooks on Linux/WSL, create an environment from the repository root:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r requirements.txt numpy scipy seaborn ipykernel jupyterlab
-python3 -m jupyterlab
-```
-
-Choose that environment as the notebook kernel. Open the career notebook from `notebooks/`, because its root-directory detection assumes that working directory. Read the notebooks and their existing outputs before running cells; some cells write processed files or install packages.
-
-**The current data pipeline needs repairs before an end-to-end rerun.** The [repository audit](src/result_showcase_website/REPOSITORY_AUDIT.md) documents the exact issues, including:
-
-- Incorrect repository-root calculations in several nested scripts.
-- Different download and builder directory/filename conventions.
-- Notebook 01 exporting `lap_times.csv` while notebooks 02/03 consume `lap_times_cleaned.csv`.
-- A mismatch between the Wikipedia scraper’s length field and the cleaner’s expected columns.
-- Two pit-stop builders writing different schemas to the same destination.
-
-The stored findings and website can be explored independently of these repairs. Do not assume that running every script in sequence will reproduce the snapshot as currently written. The website is static: changing a CSV does not automatically update its charts or narrative.
-
-## Verification and traceability
-
-From the repository root, run the targeted checks:
-
-```bash
-python3 -m unittest discover -s src/result_showcase_website/tests -v
-node --check src/result_showcase_website/app.js
-node --test src/result_showcase_website/tests/test_site.cjs
-```
-
-The Python checks require Python 3.10+ and the existing CSVs/notebooks. They independently reconstruct selected headline results without API calls or dataset writes. The JavaScript checks require Node.js 18+ and verify rendering logic, comparison controls and local links using a DOM fixture. Node is not required to view the website.
-
-All five automated tests pass after redesign integration, including race scrubber and replay checks. Original extracted figure bytes were checked against notebook outputs. Desktop and phone browser checks passed with no reported console warnings or errors. The full 99,999-resample permutation simulation was inspected but not rerun.
-
-Useful reference documents:
-
-- [Findings and answered questions](src/result_showcase_website/FINDINGS.md)
-- [File-by-file and notebook claim audit](src/result_showcase_website/REPOSITORY_AUDIT.md)
-- [Website setup and implementation](src/result_showcase_website/README.md)
-- [Notebook evidence and figure provenance](src/result_showcase_website/evidence/)
-
-## Creators
+## 11 / Project Authors
 
 **Nigel Xherimeja · Sejbi Koromani · Sara Petro**
 
-An independent Formula 1 data-analysis project, not affiliated with Formula 1. Source data and third-party software belong to their respective providers; links above identify their provenance.
+Collaborative Formula 1 data-analysis project. This repository is a personal portfolio fork of the original group project.
+
+[Original group project](https://github.com/NigelXheri/f1-driver-vs-car)
+
+<div align="center">
+<img src="docs/media/portfolio-footer.svg" width="100%" alt="THE SCIENCE OF SPEED — Research beyond the race result. Portfolio by Sara Petro">
+</div>
